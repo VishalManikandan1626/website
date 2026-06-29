@@ -1,0 +1,42 @@
+[
+  {
+    "id": "STU1001",
+    "name": "Arjun Sharma",
+    "department": "Computer Science",
+    "year": "3rd Year",
+    "email": "arjun.sharma@university.edu",
+    "phone": "+1 (555) 234-5678"
+  },
+  {
+    "id": "STU1002",
+    "name": "Emily Chen",
+    "department": "Information Technology",
+    "year": "2nd Year",
+    "email": "emily.chen@university.edu",
+    "phone": "+1 (555) 876-5432"
+  },
+  {
+    "id": "STU1003",
+    "name": "Marcus Johnson",
+    "department": "Mechanical Engineering",
+    "year": "4th Year",
+    "email": "marcus.j@university.edu",
+    "phone": "+1 (555) 345-6789"
+  },
+  {
+    "id": "STU1004",
+    "name": "Sarah Al-Farsi",
+    "department": "Electrical Engineering",
+    "year": "1st Year",
+    "email": "sarah.farsi@university.edu",
+    "phone": "+1 (555) 456-7890"
+  },
+  {
+    "id": "STU1005",
+    "name": "Elena Rostova",
+    "department": "Civil Engineering",
+    "year": "3rd Year",
+    "email": "elena.r@university.edu",
+    "phone": "+1 (555) 567-8901"
+  }
+]

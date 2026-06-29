@@ -1,0 +1,6 @@
+{
+  "name": "Student Management System",
+  "description": "A full-stack Student Management System demonstrating RESTful API design, CRUD operations, and a modern dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

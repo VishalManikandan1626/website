@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management System</title>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Delete Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <svg class="icon icon-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <h3>Confirm Student Deletion</h3>
+      </div>
+      <p class="modal-text">Are you sure you want to delete student <strong id="deleteStudentName"></strong>? This action is permanent.</p>
+      <div class="modal-actions">
+        <button id="cancelDeleteBtn" class="btn btn-secondary">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger">Delete Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Section -->
+  <header class="header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"></path></svg>
+        </div>
+        <div>
+          <h1>Student Management System</h1>
+          <p class="sub-logo">Academic Administration Dashboard</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="connection-status">
+          <span class="pulse-indicator"></span>
+          API Connected
+        </div>
+        <button id="refreshBtn" class="refresh-btn" title="Sync Records">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin-icon"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    
+    <!-- Stats Cards Panel -->
+    <section class="stats-panel">
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Total Enrolled</span>
+          <span id="totalStudents" class="stat-value">0</span>
+          <p class="stat-sub">Students Cataloged</p>
+        </div>
+        <div class="stat-icon bg-indigo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Departments</span>
+          <span id="totalDepts" class="stat-value">0</span>
+          <p class="stat-sub">Active Disciplines</p>
+        </div>
+        <div class="stat-icon bg-violet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="9" y2="16"></line><line x1="15" y1="22" x2="15" y2="16"></line><line x1="9" y1="16" x2="15" y2="16"></line><path d="M9 12h.01"></path><path d="M15 12h.01"></path><path d="M9 8h.01"></path><path d="M15 8h.01"></path></svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-content">
+          <span class="stat-label">Freshmen</span>
+          <span id="totalFreshmen" class="stat-value">0</span>
+          <p class="stat-sub">1st Year Enrolled</p>
+        </div>
+        <div class="stat-icon bg-emerald">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Grid -->
+    <div class="grid-container">
+      
+      <!-- Left Column: Form Section -->
+      <section class="form-section">
+        <div class="card">
+          <div class="form-header">
+            <h2 id="formTitle">Register New Student</h2>
+            <p id="formSubtitle">Add a student to the directory</p>
+          </div>
+
+          <form id="studentForm">
+            <div class="form-group">
+              <label for="studentId">Student ID</label>
+              <input type="text" id="studentId" placeholder="e.g. STU1006" required>
+              <small id="idHint" class="input-hint">Must be a unique identifier</small>
+            </div>
+
+            <div class="form-group">
+              <label for="studentName">Full Name</label>
+              <input type="text" id="studentName" placeholder="Enter full name" required>
+            </div>
+
+            <div class="form-group">
+              <label for="studentDept">Department / Faculty</label>
+              <select id="studentDept" required>
+                <option value="" disabled selected>Select Department</option>
+                <option value="Computer Science">Computer Science</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electrical Engineering">Electrical Engineering</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Chemical Engineering">Chemical Engineering</option>
+                <option value="Business Administration">Business Administration</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Academic Year</label>
+              <div class="year-selector">
+                <input type="radio" id="year1" name="studentYear" value="1st Year" required>
+                <label for="year1">1st Year</label>
+                
+                <input type="radio" id="year2" name="studentYear" value="2nd Year">
+                <label for="year2">2nd Year</label>
+                
+                <input type="radio" id="year3" name="studentYear" value="3rd Year">
+                <label for="year3">3rd Year</label>
+                
+                <input type="radio" id="year4" name="studentYear" value="4th Year">
+                <label for="year4">4th Year</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="studentEmail">Email Address</label>
+              <input type="email" id="studentEmail" placeholder="student@university.edu" required>
+            </div>
+
+            <div class="form-group">
+              <label for="studentPhone">Phone Number</label>
+              <input type="tel" id="studentPhone" placeholder="+1 (555) 000-0000" required>
+            </div>
+
+            <div id="formError" class="form-error hidden"></div>
+
+            <div class="form-actions">
+              <button type="button" id="cancelEditBtn" class="btn btn-secondary hidden">Cancel</button>
+              <button type="submit" id="submitBtn" class="btn btn-primary">Register Student</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Filters and Table -->
+      <section class="table-section">
+        
+        <!-- Filters Card -->
+        <div class="filters-card">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="searchBar" placeholder="Search by ID, name, email or department...">
+          </div>
+          
+          <div class="filter-dropdowns">
+            <select id="filterDept">
+              <option value="All">All Departments</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Electrical Engineering">Electrical Engineering</option>
+              <option value="Mechanical Engineering">Mechanical Engineering</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Chemical Engineering">Chemical Engineering</option>
+              <option value="Business Administration">Business Administration</option>
+            </select>
+
+            <select id="filterYear">
+              <option value="All">All Years</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Student Table Container -->
+        <div class="table-container">
+          <div class="table-header">
+            <div class="table-header-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              <h3>Enrolled Student Directory</h3>
+            </div>
+            <span id="recordCount" class="badge">0 matching</span>
+          </div>
+
+          <div class="table-responsive">
+            <table id="studentTable">
+              <thead>
+                <tr>
+                  <th data-sort="id">ID <span class="sort-icon">⇅</span></th>
+                  <th data-sort="name">Name <span class="sort-icon">⇅</span></th>
+                  <th data-sort="department">Department <span class="sort-icon">⇅</span></th>
+                  <th data-sort="year">Year <span class="sort-icon">⇅</span></th>
+                  <th>Contact Info</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <!-- Records populated dynamically by JS -->
+                <tr>
+                  <td colspan="6" class="table-empty">
+                    <div class="spinner"></div>
+                    <p>Loading student directory...</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 Student Management System. Designed for performance and visual clarity.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
